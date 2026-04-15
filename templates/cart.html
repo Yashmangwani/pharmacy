@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Cart | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <h1>Your Cart</h1>
+    </div>
+
+    {% if rows %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.product.name }}{% if row.product.salt_composition %}<br><small style="color: #888;">{{
+                            row.product.salt_composition }}</small>{% endif %}</td>
+                    <td>
+                        {% if row.product.discount > 0 %}
+                        <span style="display: flex; gap: 8px; align-items: center;">
+                            <span style="text-decoration: line-through; font-size: 0.9rem; color: #888;">{{
+                                '%.2f'|format(row.price) }}</span>
+                            <strong style="color: #FF6B6B;">{{ '%.2f'|format(row.discounted_price) }}</strong>
+                            <span
+                                style="background: #FF6B6B; color: white; padding: 2px 4px; border-radius: 3px; font-size: 0.7rem; font-weight: bold;">{{
+                                row.product.discount }}%</span>
+                        </span>
+                        {% else %}
+                        {{ '%.2f'|format(row.price) }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('update_cart', product_id=row.product.id) }}"
+                            class="inline-form">
+                            <input type="number" min="1" max="{{ row.product.stock }}" name="quantity"
+                                value="{{ row.quantity }}">
+                            <button class="btn-secondary btn-small">Update</button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if row.product.discount > 0 %}
+                        <span style="display: flex; flex-direction: column;">
+                            <strong>{{ '%.2f'|format(row.subtotal) }}</strong>
+                            <small style="color: #888; text-decoration: line-through;">{{ '%.2f'|format(row.price *
+                                row.quantity) }}</small>
+                        </span>
+                        {% else %}
+                        {{ '%.2f'|format(row.subtotal) }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('remove_cart_item', product_id=row.product.id) }}">
+                            <button class="btn-danger btn-small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="checkout-bar">
+        <h3>Total: ₹ {{ '%.2f'|format(total) }}</h3>
+        <a href="{{ url_for('checkout') }}" class="btn-primary">Proceed to Checkout</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added any medicines yet. Let's change that!</p>
+        <a href="{{ url_for('products') }}" class="btn-primary btn-block">Browse Medicines</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

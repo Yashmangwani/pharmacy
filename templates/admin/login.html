@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login | Medikart{% endblock %}
+
+{% block content %}
+<section class="section auth-page">
+	<div class="auth-wrap">
+		<div class="auth-shell auth-shell--admin">
+			<p class="eyebrow">Admin access</p>
+			<h1 class="auth-title">Sign in to the dashboard</h1>
+			<p class="auth-subtitle">Use your admin credentials to manage products, orders, and users.</p>
+
+			<form method="POST" action="{{ url_for('admin_login') }}" class="auth-form" novalidate>
+				<div class="auth-field">
+					<label for="email">Email</label>
+					<input type="email" name="email" id="email" placeholder="admin@example.com" required>
+				</div>
+
+				<div class="auth-field">
+					<label for="password">Password</label>
+					<input type="password" name="password" id="password" placeholder="Enter admin password" required>
+				</div>
+
+				<button type="submit" class="btn-primary">Login as Admin</button>
+			</form>
+
+			<div class="auth-links">
+				<a href="{{ url_for('login') }}">User login</a>
+				<a href="{{ url_for('index') }}" class="auth-link-muted">Back to site</a>
+			</div>
+		</div>
+	</div>
+</section>
+{% endblock %}

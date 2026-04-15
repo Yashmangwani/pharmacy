@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Manage Products | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <h1>Manage Products</h1>
+        <a href="{{ url_for('admin_product_create') }}" class="btn-primary">Add Product</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            {% if product.image %}
+                                {% if product.image.startswith('http://') or product.image.startswith('https://') %}
+                                    <img src="{{ product.image }}" alt="{{ product.name }}" class="admin-thumb">
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}" class="admin-thumb">
+                                {% endif %}
+                            {% else %}
+                                <div class="admin-thumb-fallback">None</div>
+                            {% endif %}
+                        </td>
+                        <td class="admin-product-name">
+                            {{ product.name }}<br>
+                            <small class="admin-product-brand">{{ product.brand or 'Generic' }}</small>
+                        </td>
+                        <td>₹ {{ '%.2f'|format(product.price) }}</td>
+                        <td>
+                            {% if product.stock <= 0 %}
+                                <span class="status-chip status-chip--danger">Out of Stock</span>
+                            {% else %}
+                                <span class="status-chip status-chip--success">{{ product.stock }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions-inline">
+                            <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="btn-secondary btn-small">Edit</a>
+                            <form method="POST" action="{{ url_for('admin_product_delete', product_id=product.id) }}">
+                                <button class="btn-danger btn-small" onclick="return confirm('Delete this product?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="table-empty">No products yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

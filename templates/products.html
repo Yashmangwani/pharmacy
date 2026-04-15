@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Products | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    {% set ns = namespace(total=0, in_stock=0) %}
+    {% for product in products %}
+    {% set ns.total = ns.total + 1 %}
+    {% if product.stock > 0 %}
+    {% set ns.in_stock = ns.in_stock + 1 %}
+    {% endif %}
+    {% endfor %}
+
+    <div class="catalog-hero card-lite">
+        <div class="catalog-hero-copy">
+            <p class="eyebrow">Medikart catalogue</p>
+            <h1>Fast access to medicines, wellness essentials, and daily health care.</h1>
+            <p>Browse a curated pharmacy catalogue with clear stock visibility, quick ordering, and simple checkout flow
+                built for speed.</p>
+            <div class="catalog-hero-actions">
+                <a href="#productCatalog" class="btn-primary">Browse products</a>
+                <a href="{{ url_for('cart') }}" class="btn-secondary">View cart</a>
+            </div>
+        </div>
+        <div class="catalog-hero-stats">
+            <div class="stat-card stat-card--compact">
+                <p>{{ ns.total }}</p>
+                <span>Products listed</span>
+            </div>
+            <div class="stat-card stat-card--compact">
+                <p>{{ ns.in_stock }}</p>
+                <span>In stock now</span>
+            </div>
+            <div class="stat-card stat-card--compact">
+                <p>Fast</p>
+                <span>Online ordering</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="GET" class="filter-bar catalog-filters">
+        <div class="filter-grid">
+            <input type="text" name="q" placeholder="Search medicine or brand" value="{{ request.args.get('q', '') }}">
+            <input type="number" step="0.01" name="min_price" placeholder="Min price"
+                value="{{ request.args.get('min_price', '') }}">
+            <input type="number" step="0.01" name="max_price" placeholder="Max price"
+                value="{{ request.args.get('max_price', '') }}">
+            <label class="checkbox-inline">
+                <input type="checkbox" name="in_stock" value="1" {% if request.args.get('in_stock')=='1' %}checked{%
+                    endif %}> In stock only
+            </label>
+        </div>
+        <button class="btn-secondary">Apply filters</button>
+    </form>
+
+    <div class="section-head" id="productCatalog" style="margin-top: 22px;">
+        <h2>Product catalogue</h2>
+        <span class="section-subtle">{{ ns.total }} products</span>
+    </div>
+
+    <div class="product-grid product-grid--featured">
+        {% for product in products %}
+        {% set in_cart = session.get('cart', {}).get(product.id|string, 0) > 0 %}
+        <article class="product-card">
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-link">
+                {% if product.image %}
+                {% if product.image.startswith('http://') or product.image.startswith('https://') %}
+                <img src="{{ product.image }}" alt="{{ product.name }}">
+                {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                {% endif %}
+                {% else %}
+                <div class="img-fallback">No Image</div>
+                {% endif %}
+                <div class="product-body">
+                    {% if product.brand %}
+                    <div class="product-brand">{{ product.brand }}</div>
+                    {% endif %}
+                    <h3 style="margin-top: 0;">{{ product.name }}</h3>
+                    {% if product.salt_composition %}
+                    <p style="font-size: 0.85rem; color: #888; margin: 4px 0 8px 0;">{{ product.salt_composition }}</p>
+                    {% endif %}
+                    <p class="product-description">{{ product.description }}</p>
+                    <div class="price-row">
+                        {% if product.discount > 0 %}
+                        <span style="display: flex; gap: 8px; align-items: center;">
+                            <span style="text-decoration: line-through; font-size: 0.9rem; color: #888;">{{
+                                '%.2f'|format(product.price) }}</span>
+                            <strong style="color: #FF6B6B; font-size: 1.1rem;">{{ '%.2f'|format(product.price * (1 -
+                                product.discount / 100)) }}</strong>
+                            <span
+                                style="background: #FF6B6B; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">{{
+                                product.discount }}% OFF</span>
+                        </span>
+                        {% else %}
+                        <span>{{ '%.2f'|format(product.price) }}</span>
+                        {% endif %}
+                        <span class="stock {% if product.stock <= 0 %}stock-out{% endif %}">
+                            {% if product.stock > 0 %}
+                            In stock
+                            {% else %}
+                            Out of stock
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if product.stock > 0 %}
+                    <div class="stock-meter">
+                        <span style="width: {{ [product.stock, 100] | min }}%;"></span>
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="add-cart-row">
+                {% if product.stock <= 0 %} <button class="btn-danger" type="button" disabled>Out of stock</button>
+                    {% elif in_cart %}
+                    <button class="btn-secondary" type="button" disabled>Added</button>
+                    {% else %}
+                    <button class="btn-primary">Add to cart</button>
+                    {% endif %}
+            </form>
+        </article>
+        {% else %}
+        <p>No products match your search.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

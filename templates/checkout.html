@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Checkout | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Secure checkout</p>
+            <h1>Review your order</h1>
+        </div>
+    </div>
+
+    <div class="checkout-grid">
+        <form method="POST" enctype="multipart/form-data" class="card-lite checkout-panel checkout-form">
+            <div>
+                <h3>Delivery Details</h3>
+                <p class="section-note">Use a full address so the delivery team can route your order without delays.</p>
+            </div>
+
+            <div>
+                <label for="address">Delivery Address</label>
+                <textarea id="address" name="address" rows="4" placeholder="123 Wellness Ave, City, 123456"
+                    required></textarea>
+            </div>
+
+            <div>
+                <div class="field-label-row">
+                    <label for="prescription">Prescription image or PDF (optional)</label>
+                </div>
+                <input id="prescription" type="file" name="prescription" accept="image/*,application/pdf">
+            </div>
+
+            <div>
+                <label for="payment_mode">Payment Method</label>
+                <select id="payment_mode" name="payment_mode" required>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="UPI Simulation">UPI Simulation (Scan & Pay)</option>
+                    <option value="Card Simulation">Credit/Debit Card Simulation</option>
+                </select>
+            </div>
+
+            <div class="checkout-alert">
+                For regulated medicines, please upload a valid prescription for pharmacist verification. This helps
+                ensure safe and compliant delivery.
+            </div>
+
+            <button class="btn-primary btn-block">Place Secure Order</button>
+        </form>
+
+        <aside class="card-lite checkout-panel checkout-summary">
+            <div>
+                <h3>Order Summary</h3>
+                <p class="section-note">Check quantities and total before submitting.</p>
+            </div>
+
+            <div class="checkout-summary-list">
+                {% for row in rows %}
+                <div class="checkout-summary-row">
+                    <div>
+                        <div class="checkout-summary-name">{{ row.product.name }}</div>
+                        <div class="checkout-summary-meta">Quantity: {{ row.quantity }}</div>
+                    </div>
+                    <div class="checkout-summary-name">₹ {{ '%.2f'|format(row.subtotal) }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="checkout-total">
+                <span>Total</span>
+                <span>₹ {{ '%.2f'|format(total) }}</span>
+            </div>
+
+            <ul class="checkout-checklist">
+                <li>Secure payment simulation for offline order processing.</li>
+                <li>Address and prescription (if uploaded) are reviewed before fulfilment.</li>
+                <li>You can return to the cart if you need to adjust quantities.</li>
+            </ul>
+        </aside>
+    </div>
+</section>
+{% endblock %}

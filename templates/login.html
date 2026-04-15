@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Medikart{% endblock %}
+
+{% block content %}
+<section class="section auth-page">
+<div class="auth-wrap">
+<div class="auth-shell">
+    <h1 class="auth-title">Welcome Back</h1>
+    <p class="auth-subtitle">Sign in to place orders, track deliveries, and manage your pharmacy profile.</p>
+    <form method="POST" action="{{ url_for('login') }}" class="auth-form" novalidate>
+        <div class="auth-field">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required placeholder="Enter your email">
+        </div>
+        <div class="auth-field">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+    </form>
+    <p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+</div>
+</div>
+</section>
+{% endblock %}

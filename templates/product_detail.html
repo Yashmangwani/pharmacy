@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="product-detail-container">
+        <div class="product-detail-grid">
+            <!-- Product Image -->
+            <div class="product-detail-image">
+                {% if product.image %}
+                {% if product.image.startswith('http://') or product.image.startswith('https://') %}
+                <img src="{{ product.image }}" alt="{{ product.name }}" class="product-detail-img">
+                {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}"
+                    class="product-detail-img">
+                {% endif %}
+                {% else %}
+                <div class="product-detail-img img-fallback">No Image Available</div>
+                {% endif %}
+            </div>
+
+            <!-- Product Information -->
+            <div class="product-detail-info">
+                {% if product.brand %}
+                <div class="product-brand">{{ product.brand }}</div>
+                {% endif %}
+
+                <h1 class="product-detail-title">{{ product.name }}</h1>
+
+                {% if product.salt_composition %}
+                <div class="product-salt-composition">
+                    <strong>Salt Composition:</strong> {{ product.salt_composition }}
+                </div>
+                {% endif %}
+
+                <div class="product-description-full">
+                    <h3>Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+
+                <div class="product-pricing">
+                    {% if product.discount > 0 %}
+                    <div class="price-discount">
+                        <span class="original-price">₹{{ '%.2f'|format(product.price) }}</span>
+                        <span class="discounted-price">₹{{ '%.2f'|format(product.price * (1 - product.discount / 100))
+                            }}</span>
+                        <span class="discount-badge">{{ product.discount }}% OFF</span>
+                    </div>
+                    {% else %}
+                    <div class="price-regular">₹{{ '%.2f'|format(product.price) }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="product-stock">
+                    <span class="stock-status {% if product.stock == 0 %}stock-out{% endif %}">
+                        {% if product.stock > 0 %}
+                        ✓ In Stock ({{ product.stock }} available)
+                        {% else %}
+                        ✗ Out of Stock
+                        {% endif %}
+                    </span>
+                    {% if product.stock > 0 %}
+                    <div class="stock-meter">
+                        <span style="width: {{ [product.stock, 100] | min }}%;"></span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% set in_cart = session.get('cart', {}).get(product.id|string, 0) > 0 %}
+                <div class="product-actions">
+                    {% if product.stock == 0 %}
+                    <button class="btn-danger" disabled>Out of Stock</button>
+                    {% elif in_cart %}
+                    <button class="btn-secondary" disabled>Already in Cart</button>
+                    <a href="{{ url_for('cart') }}" class="btn-primary">View Cart</a>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                        style="width: 100%;">
+                        <button class="btn-primary" style="width: 100%;">Add to Cart</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <strong>Product ID:</strong> {{ product.id }}
+                    </div>
+                    <div class="meta-item">
+                        <strong>Category:</strong> {{ product.category or 'General' }}
+                    </div>
+                    {% if product.manufacturer %}
+                    <div class="meta-item">
+                        <strong>Manufacturer:</strong> {{ product.manufacturer }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Products -->
+        <div class="product-detail-footer">
+            <a href="{{ url_for('products') }}" class="btn-secondary">← Back to Products</a>
+            <a href="{{ url_for('cart') }}" class="btn-primary">View Cart</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

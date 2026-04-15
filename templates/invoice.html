@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Invoice #{{ order.id }} | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Invoice</p>
+            <h1>Order #{{ order.id }}</h1>
+        </div>
+        <div style="text-align: right;">
+            <p style="margin: 0; color: var(--muted);">{{ order.created_at.strftime('%d %b %Y') }}</p>
+            <p style="margin: 4px 0 0 0; font-weight: 700;">Status: {{ order.status }}</p>
+        </div>
+    </div>
+
+    <div class="invoice-card card-lite">
+        <div class="invoice-company">
+            <div>
+                <p
+                    style="margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem;">
+                    Invoice from</p>
+                <h2 style="margin: 8px 0 4px 0;">Medikart</h2>
+                <p style="margin: 0; color: var(--text-secondary);">Your trusted online pharmacy for fast delivery and
+                    verified medicines.</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="margin: 0; font-weight: 700;">Store address</p>
+                <p style="margin: 6px 0 0 0;">G-21, Medical Plaza, Station Road</p>
+                <p style="margin: 0;">Jodhpur, Rajasthan 342001</p>
+                <p style="margin: 0;">India</p>
+            </div>
+        </div>
+
+        <div class="invoice-details">
+            <div>
+                <p style="margin: 0 0 8px 0; font-weight: 700;">Bill to</p>
+                <p style="margin: 0;">{{ order.user.name }}</p>
+                <p style="margin: 4px 0 0 0; color: var(--muted);">{{ order.user.email }}</p>
+            </div>
+            <div>
+                <p style="margin: 0 0 8px 0; font-weight: 700;">Payment</p>
+                <p style="margin: 0;">{{ order.status }}</p>
+                <p style="margin: 4px 0 0 0; color: var(--muted);">Order subtotal ₹ {{ '%.2f'|format(invoice.subtotal)
+                    }}</p>
+            </div>
+        </div>
+
+        <div class="invoice-table-wrap">
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700;">{{ item.product.name }}</div>
+                            {% if item.product.salt_composition %}
+                            <div style="color: var(--muted); font-size: 0.95rem;">{{ item.product.salt_composition }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹ {{ '%.2f'|format(item.unit_price) }}</td>
+                        <td>₹ {{ '%.2f'|format(item.unit_price * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="invoice-summary-table" style="width: 100%; max-width: 560px; margin: 0 auto;">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 24px;">
+                <tbody>
+                    <tr>
+                        <td style="padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted);">
+                            Delivery charge</td>
+                        <td style="padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: right;">₹ {{
+                            '%.2f'|format(invoice.delivery_charge) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted);">GST
+                            ({{ invoice.gst_rate }}%)</td>
+                        <td style="padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: right;">₹ {{
+                            '%.2f'|format(invoice.gst_amount) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 14px 14px 0 14px; font-weight: 700;">Amount due</td>
+                        <td style="padding: 14px 14px 0 14px; text-align: right; font-weight: 700;">₹ {{
+                            '%.2f'|format(invoice.total_due) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% if order.shipping_address %}
+        <div class="invoice-note">
+            <p style="margin: 0; font-weight: 700;">Shipping address</p>
+            <p style="margin: 6px 0 0 0;">{{ order.shipping_address }}</p>
+        </div>
+        {% endif %}
+
+        <div class="invoice-action-bar">
+            <a href="{{ url_for('orders') }}" class="btn-secondary">Back to orders</a>
+            <button class="btn-primary" type="button" onclick="window.print()">Print Invoice</button>
+        </div>
+    </div>
+</section>
+{% endblock %}

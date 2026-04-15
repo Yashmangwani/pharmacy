@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Contact | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="card-lite" style="padding: 40px 30px; margin-bottom: 40px;">
+        <h1 style="margin-top: 0;">Contact Us</h1>
+        <p style="font-size: 1.05rem; line-height: 1.8; color: #555; max-width: 720px;">
+            Need help with an order, prescription upload, or product information? Our dedicated support team is here to
+            help you every step of the way. Reach out to Medikart for fast, friendly assistance.
+        </p>
+    </div>
+
+    <div class="contact-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="card-lite" style="padding: 30px;">
+            <h3>Customer Support</h3>
+            <p style="margin: 10px 0 6px 0;"><strong>Email:</strong> support@medikart.com</p>
+            <p style="margin: 0 0 16px 0;"><strong>Phone:</strong> +91 90000 11111</p>
+            <p style="color: #555; line-height: 1.7; margin: 0;">Available 7 days a week for order queries, prescription
+                assistance, and delivery updates.</p>
+        </div>
+
+        <div class="card-lite" style="padding: 30px;">
+            <h3>Store Address</h3>
+            <p style="margin: 10px 0 6px 0;"><strong>Medikart Store</strong></p>
+            <p style="margin: 0 0 8px 0;">G-21, Medical Plaza, Station Road</p>
+            <p style="margin: 0 0 8px 0;">Jodhpur, Rajasthan 342001</p>
+            <p style="margin: 0 0 16px 0;">India</p>
+            <p style="color: #555; line-height: 1.7; margin: 0;"><strong>Hours:</strong> Monday - Saturday, 8:00 AM –
+                10:00 PM</p>
+        </div>
+    </div>
+
+    <div class="card-lite" style="padding: 30px; margin-top: 30px; background: #F8FAFC;">
+        <h3>Need faster help?</h3>
+        <p style="color: #555; line-height: 1.8; margin: 0;">For urgent prescription follow-up, please call our support
+            line or use the email above. Our licensed pharmacy team reviews prescriptions promptly to ensure your order
+            is processed without delay.</p>
+    </div>
+</section>
+{% endblock %}

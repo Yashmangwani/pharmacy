@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Orders | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <h1>Order History</h1>
+    </div>
+
+    {% if orders %}
+    {% for order in orders %}
+    <article class="order-card">
+        <div class="order-head">
+            <h3>Order #{{ order.id }}</h3>
+            <span>{{ order.status }}</span>
+        </div>
+        <p>Date: {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+        <p>Total: <strong class="price-highlight">₹ {{ '%.2f'|format(order.total_price) }}</strong></p>
+        {% if order.shipping_address %}
+        <p class="order-address">
+            <strong>Delivery Address:</strong><br>
+            {{ order.shipping_address }}
+        </p>
+        {% endif %}
+        <ul>
+            {% for item in order.items %}
+            <li>{{ item.product.name }} x {{ item.quantity }} (₹ {{ '%.2f'|format(item.unit_price) }})</li>
+            {% endfor %}
+        </ul>
+        <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <a class="btn-secondary btn-small" href="{{ url_for('invoice', order_id=order.id) }}">View Invoice</a>
+        </div>
+    </article>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M6 8h12"></path>
+            <path d="M6 12h12"></path>
+            <path d="M6 16h6"></path>
+        </svg>
+        <h2>No Orders Yet</h2>
+        <p>When you place orders, they will magically appear here for tracking.</p>
+        <a href="{{ url_for('products') }}" class="btn-primary btn-block">Explore Products</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

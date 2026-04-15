@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd8d8"/>
+      <stop offset="100%" stop-color="#ff9f9f"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#g)"/>
+  <rect x="420" y="150" width="60" height="235" rx="30" fill="#fff0f0"/>
+  <circle cx="450" cy="400" r="55" fill="#fff"/>
+  <rect x="438" y="230" width="24" height="140" rx="12" fill="#ff7a7a"/>
+  <text x="450" y="515" font-size="44" text-anchor="middle" font-family="Arial" fill="#8f2d2d">Thermometer</text>
+</svg>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | Medikart{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="section-head">
+        <h1>Admin Dashboard</h1>
+        <a href="{{ url_for('admin_logout') }}" class="btn-secondary">Logout</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><h3>Total Users</h3><p>{{ total_users }}</p></div>
+        <div class="stat-card"><h3>Total Products</h3><p>{{ total_products }}</p></div>
+        <div class="stat-card"><h3>Total Orders</h3><p>{{ total_orders }}</p></div>
+        <div class="stat-card"><h3>Revenue</h3><p id="revenueValue">Loading...</p></div>
+    </div>
+
+    <div class="admin-links">
+        <a href="{{ url_for('admin_products') }}" class="btn-primary">Manage Products</a>
+        <a href="{{ url_for('admin_orders') }}" class="btn-primary">Manage Orders</a>
+        <a href="{{ url_for('admin_users') }}" class="btn-primary">Manage Users</a>
+    </div>
+
+    <h2>Recent Orders</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>User</th><th>Total</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.user.name }}</td>
+                        <td>₹ {{ '%.2f'|format(order.total_price) }}</td>
+                        <td>{{ order.status }}</td>
+                        <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="table-empty">
+                            <div class="table-empty-muted">No orders found yet.</div>
+                            <a href="{{ url_for('admin_products') }}" class="btn-primary btn-small">Manage Products</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
